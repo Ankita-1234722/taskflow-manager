@@ -798,3 +798,214 @@ button {
     gap: 3px;
   }
 }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.theme-toggle:hover {
+  background: #eef2ff;
+  color: #3b5bdb;
+}
+
+/* ---------- Sort + clear completed ---------- */
+.list-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.sort-control select {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.clear-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.clear-button:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.clear-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Overdue tasks ---------- */
+.task-item.overdue-task {
+  border-left: 4px solid #ef4444;
+  background: #fff7f7;
+}
+
+.overdue-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Dark mode ---------- */
+[data-theme="dark"] body,
+[data-theme="dark"] .app-container,
+[data-theme="dark"] .main-content {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .topbar {
+  background: #111c33;
+  border-bottom-color: #22304d;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .breadcrumb,
+[data-theme="dark"] .subtitle,
+[data-theme="dark"] .profile-info span,
+[data-theme="dark"] .sort-control,
+[data-theme="dark"] .app-footer,
+[data-theme="dark"] .stat-card p,
+[data-theme="dark"] .progress-heading p,
+[data-theme="dark"] .progress-footer,
+[data-theme="dark"] .panel-heading p {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] label,
+[data-theme="dark"] .stat-top span,
+[data-theme="dark"] .profile-info strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .progress-card,
+[data-theme="dark"] .task-panel {
+  background: #16233f;
+  border-color: #22304d;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .task-form,
+[data-theme="dark"] .search-box,
+[data-theme="dark"] .task-item {
+  background: #1a2a4a;
+  border-color: #2a3b5e;
+}
+
+[data-theme="dark"] .task-item.overdue-task {
+  background: #2b1a2a;
+  border-left-color: #ef4444;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] .sort-control select {
+  background: #0f172a;
+  border-color: #2a3b5e;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] input::placeholder {
+  color: #64748b;
+}
+
+[data-theme="dark"] .search-box input {
+  background: transparent;
+}
+
+[data-theme="dark"] .theme-toggle {
+  background: #16233f;
+  border-color: #2a3b5e;
+  color: #facc15;
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+  background: #1f3158;
+}
+
+[data-theme="dark"] .clear-button {
+  background: #2b1a2a;
+  border-color: #5b2a35;
+  color: #f87171;
+}
+
+[data-theme="dark"] .clear-button:hover:not(:disabled) {
+  background: #3a1f2e;
+}
+
+[data-theme="dark"] .overdue-tag {
+  background: #4a1f28;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .progress-track {
+  background: #22304d;
+}
+
+[data-theme="dark"] .empty-state {
+  color: #94a3b8;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .list-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbar-right .profile-info {
+    display: none;
+  }
+}

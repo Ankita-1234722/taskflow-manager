@@ -15,6 +15,9 @@ import {
   TrendingUp,
   Sparkles,
   Menu,
+  Moon,
+  Sun,
+  AlertCircle,
 } from "lucide-react";
 
 import "./App.css";
@@ -46,6 +49,17 @@ const initialTasks = [
   },
 ];
 
+const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+
+// Today's date as YYYY-MM-DD in the user's local time zone
+function getTodayString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function App() {
   // Load saved tasks from browser storage
   const [tasks, setTasks] = useState(() => {
@@ -57,8 +71,18 @@ function App() {
     }
   });
 
+  // Load saved theme (light or dark)
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("taskflow_theme") || "light";
+    } catch {
+      return "light";
+    }
+  });
+
   const [activePage, setActivePage] = useState("Dashboard");
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("default");
   const [newTask, setNewTask] = useState("");
   const [priority, setPriority] = useState("Medium");
   const [dueDate, setDueDate] = useState("");
@@ -71,6 +95,22 @@ function App() {
     localStorage.setItem("taskflow_tasks", JSON.stringify(tasks));
   }, [tasks]);
 
+  // Apply and save theme whenever it changes
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("taskflow_theme", theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const today = getTodayString();
+
+  function isOverdue(task) {
+    return !task.completed && task.dueDate && task.dueDate < today;
+  }
+
   // Dashboard statistics
   const totalTasks = tasks.length;
 
@@ -80,13 +120,15 @@ function App() {
 
   const pendingTasks = totalTasks - completedTasks;
 
+  const overdueTasks = tasks.filter((task) => isOverdue(task)).length;
+
   const progress = totalTasks
     ? Math.round((completedTasks / totalTasks) * 100)
     : 0;
 
-  // Search and page filtering
+  // Search, page filtering and sorting
   const filteredTasks = useMemo(() => {
-    return tasks.filter((task) => {
+    const result = tasks.filter((task) => {
       const matchesSearch =
         task.title.toLowerCase().includes(search.toLowerCase());
 
@@ -104,7 +146,25 @@ function App() {
 
       return matchesSearch;
     });
-  }, [tasks, search, activePage]);
+
+    if (sortBy === "priority") {
+      result.sort(
+        (a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]
+      );
+    } else if (sortBy === "dueDate") {
+      // Tasks without a due date go to the bottom
+      result.sort((a, b) => {
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+    } else if (sortBy === "title") {
+      result.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    return result;
+  }, [tasks, search, activePage, sortBy]);
 
   // Add or update a task
   function handleSubmit(e) {
@@ -185,6 +245,21 @@ function App() {
     );
   }
 
+  // Remove every completed task at once
+  function clearCompleted() {
+    if (completedTasks === 0) return;
+
+    const confirmed = window.confirm(
+      `Remove ${completedTasks} completed task(s)?`
+    );
+
+    if (!confirmed) return;
+
+    setTasks((previousTasks) =>
+      previousTasks.filter((task) => !task.completed)
+    );
+  }
+
   const navigation = [
     { name: "Dashboard", icon: LayoutDashboard },
     { name: "My Tasks", icon: ListTodo },
@@ -242,7 +317,7 @@ function App() {
             <h4>Stay productive!</h4>
             <p>Small progress every day leads to big results.</p>
           </div>
-          <p className="sidebar-version">TaskFlow v1.0</p>
+          <p className="sidebar-version">TaskFlow v1.1</p>
         </div>
 
       </aside>
@@ -263,11 +338,29 @@ function App() {
             <strong>{activePage}</strong>
           </div>
 
-          <div className="profile">
-            <div className="profile-avatar">A</div>
-            <div className="profile-info">
-              <strong>My Workspace</strong>
-              <span>Personal Account</span>
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={() =>
+                setTheme(theme === "light" ? "dark" : "light")
+              }
+              title={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              aria-label="Toggle dark mode"
+            >
+              {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
+            </button>
+
+            <div className="profile">
+              <div className="profile-avatar">A</div>
+              <div className="profile-info">
+                <strong>My Workspace</strong>
+                <span>Personal Account</span>
+              </div>
             </div>
           </div>
         </header>
@@ -324,7 +417,11 @@ function App() {
                 </div>
               </div>
               <h2>{pendingTasks}</h2>
-              <p>Tasks remaining</p>
+              <p>
+                {overdueTasks > 0
+                  ? `${overdueTasks} overdue`
+                  : "Tasks remaining"}
+              </p>
             </div>
 
             <div className="stat-card">
@@ -469,6 +566,31 @@ function App() {
               )}
             </div>
 
+            {/* SORT AND CLEAR */}
+            <div className="list-tools">
+              <label className="sort-control">
+                <span>Sort by</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <option value="default">Date added</option>
+                  <option value="priority">Priority</option>
+                  <option value="dueDate">Due date</option>
+                  <option value="title">Title (A-Z)</option>
+                </select>
+              </label>
+
+              <button
+                type="button"
+                className="clear-button"
+                onClick={clearCompleted}
+                disabled={completedTasks === 0}
+              >
+                <Trash2 size={15} /> Clear completed
+              </button>
+            </div>
+
             {/* TASK LIST */}
             <div className="task-list">
 
@@ -483,7 +605,7 @@ function App() {
                   <article
                     className={`task-item ${
                       task.completed ? "completed-task" : ""
-                    }`}
+                    } ${isOverdue(task) ? "overdue-task" : ""}`}
                     key={task.id}
                   >
 
@@ -513,6 +635,13 @@ function App() {
                           <span className="date-tag">
                             <CalendarDays size={13} />
                             {task.dueDate}
+                          </span>
+                        )}
+
+                        {isOverdue(task) && (
+                          <span className="overdue-tag">
+                            <AlertCircle size={13} />
+                            Overdue
                           </span>
                         )}
                       </div>
