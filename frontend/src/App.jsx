@@ -71,7 +71,7 @@ function App() {
     }
   });
 
-  // Load saved theme (light or dark)
+  
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem("taskflow_theme") || "light";
@@ -90,18 +90,18 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  // Save tasks whenever they change
+  
   useEffect(() => {
     localStorage.setItem("taskflow_tasks", JSON.stringify(tasks));
   }, [tasks]);
 
-  // Apply and save theme whenever it changes
+  
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
       localStorage.setItem("taskflow_theme", theme);
     } catch {
-      // ignore storage errors
+      
     }
   }, [theme]);
 
@@ -111,7 +111,7 @@ function App() {
     return !task.completed && task.dueDate && task.dueDate < today;
   }
 
-  // Dashboard statistics
+  
   const totalTasks = tasks.length;
 
   const completedTasks = tasks.filter(
@@ -126,7 +126,7 @@ function App() {
     ? Math.round((completedTasks / totalTasks) * 100)
     : 0;
 
-  // Search, page filtering and sorting
+  
   const filteredTasks = useMemo(() => {
     const result = tasks.filter((task) => {
       const matchesSearch =
@@ -221,7 +221,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Delete task
+  
   function deleteTask(id) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this task?"
@@ -234,7 +234,7 @@ function App() {
     );
   }
 
-  // Complete or undo task
+  
   function toggleTask(id) {
     setTasks((previousTasks) =>
       previousTasks.map((task) =>
@@ -245,7 +245,7 @@ function App() {
     );
   }
 
-  // Remove every completed task at once
+  
   function clearCompleted() {
     if (completedTasks === 0) return;
 
